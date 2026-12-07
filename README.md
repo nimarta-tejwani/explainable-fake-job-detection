@@ -115,9 +115,9 @@ Both LLMs gave 100% valid feature names (no made-up features).
 
 ## 7. How to run
 
-1. Download `fake_job_postings.csv` (EMSCAD) and set its path in the first cells of the notebook.
-2. Install: `pandas numpy scikit-learn xgboost shap lime seaborn matplotlib requests jinja wordcloud`.
-3. Run the notebook from top to bottom. The LLM cell reuses the saved answers, and only needs a Groq API key (it asks for it with `getpass`) if some answers are missing. Never write the key inside the notebook.
+1. Download `fake_job_postings.csv` (EMSCAD) and set its path in the first cells of the notebook. [Drive link: https://drive.google.com/file/d/17LPqHysa7R9HQOYlRTkKSwAo7IaSXt8y/view?usp=sharing]
+3. Install: `pandas numpy scikit-learn xgboost shap lime seaborn matplotlib requests jinja wordcloud`.
+4. Run the notebook from top to bottom. The LLM cell reuses the saved answers, and only needs a Groq API key (it asks for it with `getpass`) if some answers are missing. Never write the key inside the notebook.
 
 **Outputs:** `xai_comparison_results.csv` (all explainer results), `xai_results/` (figures and the cached LLM answers).
 
