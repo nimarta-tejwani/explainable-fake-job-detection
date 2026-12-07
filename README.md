@@ -1,6 +1,6 @@
 # Explainable Fake Job Posting Detection
 
-**Team:** 26k-8014, 26k-8012, 26k-8005
+**Team:** Nimarta Devi (26k-8014), Aakifah (26k-8012), Hiba Naz (26k-8005)
 
 We built a model that detects fake job postings and then checked *why* it makes its predictions. We compared two classic explainers (SHAP and LIME) with explanations written by two open-source LLMs.
 
@@ -36,7 +36,7 @@ We used the EMSCAD dataset (`fake_job_postings.csv`): 17,880 postings and 18 col
 
 We trained Decision Tree, Random Forest, Logistic Regression and XGBoost, and tuned each one with GridSearchCV (3-fold). Accuracy is high for every model because most postings are real, so we focus on the **fake class** and on F1 and PR-AUC.
 
-Tuned models on the test set:
+Tuned models:
 
 | Model | Precision | Recall | F1 | PR-AUC | ROC-AUC |
 |---|---|---|---|---|---|
@@ -44,6 +44,9 @@ Tuned models on the test set:
 | Random Forest | 0.82 | 0.80 | 0.81 | 0.901 | 0.992 |
 | Logistic Regression | 0.63 | 0.82 | 0.71 | 0.798 | 0.978 |
 | **XGBoost** | **0.95** | 0.74 | **0.83** | **0.912** | 0.991 |
+
+![Model Comparison](images/model_comp.png)
+
 
 XGBoost has the best F1 and PR-AUC and almost never raises a false alarm (very high precision). Random Forest finds a few more fake postings (higher recall) but with lower precision. We picked **XGBoost** as our final model to explain.
 
@@ -58,12 +61,28 @@ All explainers explain the same **40 test postings**: 10 true positives, 10 true
 - Real signals: Bachelor's degree required, `country_GB` and normal business words.
 - Examples: the true positive had several red flags stacked together. The false positive was a real clerical job with no company profile and words like `data entry` and `excel`. The false negative had scam clues (no profile, `earn`), but normal words and `country_GB` pushed it back to real.
 
+**SHAP beeswarm and the three waterfall plots**
+![SHAP beeswarm](images/shap_beeswarm.png)
+![SHAP three waterfall plots](images/shap_fp.png)
+![](images/shap_tp.png)
+![](images/shap_fn.png)
+
 **LIME**
 - On the true positive it agreed with SHAP (`administrative`, `industry_Accounting`, `assistant`).
 - On the false positive it focused on keywords like `referral`, `payroll` and `bonus` and missed the missing company profile.
 - On the false negative (P(fake) = 0.03) the weights were tiny and it even flipped the sign of the missing profile and logo. So LIME is less reliable when the probability is very low.
+- ![LIME TP, FP and FN bars](images/lime.png)
+
+**Top LLM features**
+![Top LLM cited feature](images/llm_top_features.png)
+
+
 
 **LLMs.** We gave GPT-OSS-20B and Qwen3.8-27B (through the Groq API, because running them on our own CPUs was too slow) the same feature values as the model and asked them for the top 5 features and the direction (fake or real). Answers are cached in `llm_raw_outputs.jsonl`.
+
+**Top LLM features**
+![Top LLM cited feature](images/llm_top_features.png)
+
 
 **How we compared.**
 - *Faithfulness:* we replace an explainer's top 5 features with their training mean and measure how much the predicted fake probability drops. A bigger drop means the explainer picked features the model really uses.
@@ -79,6 +98,7 @@ All explainers explain the same **40 test postings**: 10 true positives, 10 true
 | Random baseline | 0.070 | n/a | n/a |
 
 Both LLMs gave 100% valid feature names (no made-up features).
+![All Explainer Comparison](images/comparison.png)
 
 ## 6. Conclusion
 
@@ -92,7 +112,7 @@ Both LLMs gave 100% valid feature names (no made-up features).
 ## 7. How to run
 
 1. Download `fake_job_postings.csv` (EMSCAD) and set its path in the first cells of the notebook.
-2. Install: `pandas numpy scikit-learn xgboost shap lime seaborn matplotlib requests`.
+2. Install: `pandas numpy scikit-learn xgboost shap lime seaborn matplotlib requests jinja wordcloud`.
 3. Run the notebook from top to bottom. The LLM cell reuses the saved answers, and only needs a Groq API key (it asks for it with `getpass`) if some answers are missing. Never write the key inside the notebook.
 
 **Outputs:** `xai_comparison_results.csv` (all explainer results), `xai_results/` (figures and the cached LLM answers).
