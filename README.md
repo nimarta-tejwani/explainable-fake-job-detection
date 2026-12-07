@@ -54,7 +54,8 @@ XGBoost has the best F1 and PR-AUC and almost never raises a false alarm (very h
 
 All explainers explain the same **40 test postings**: 10 true positives, 10 true negatives, 10 false positives and 10 false negatives. This way we can also study where the model makes mistakes.
 
-**Setup.** XGBoost was first trained on a sparse matrix, but SHAP and LIME work better on dense data. So we retrained it on dense data with the tuned parameters (200 trees, depth 6, learning rate 0.1). The results stay almost the same (precision 0.93, recall 0.73, F1 0.82, PR-AUC 0.911, ROC-AUC 0.992). We also checked that SHAP values add up to the model's probability (the check passed).
+**Setup.** XGBoost was first trained on a sparse matrix, but SHAP and LIME work better on dense data. So we retrained it on dense data with the tuned parameters (200 trees, depth 6, learning rate 0.1), which was found to be best performer among all. The results stay almost the same (precision 0.93, recall 0.73, F1 0.82, PR-AUC 0.911, ROC-AUC 0.992). We also checked that SHAP values add up to the model's probability (the check passed).
+
 
 **SHAP (TreeSHAP)**
 - Biggest fake signals: no company profile, no company logo, the word `encouraged`, only a high school education required, and `country_US`.
@@ -63,9 +64,12 @@ All explainers explain the same **40 test postings**: 10 true positives, 10 true
 
 **SHAP beeswarm and the three waterfall plots**
 ![SHAP beeswarm](images/shap_beeswarm.png)
-![SHAP three waterfall plots](images/shap_fp.png)
-![](images/shap_tp.png)
-![](images/shap_fn.png)
+- SHAP False Positiv
+![SHAP False Positive](images/shap_fp.png)
+- SHAP True Positive
+![SHAP True Positive](images/shap_tp.png)
+- SHAP False Negative
+![SHAP False Negative](images/shap_fn.png)
 
 **LIME**
 - On the true positive it agreed with SHAP (`administrative`, `industry_Accounting`, `assistant`).
